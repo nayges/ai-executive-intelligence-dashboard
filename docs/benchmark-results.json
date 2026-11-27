@@ -1,0 +1,200 @@
+{
+  "generated_at": "2026-11-27T05:39:07.789109+00:00",
+  "python": "3.13.5",
+  "machine": "x86_64",
+  "note": "Single machine, local PostgreSQL 17; synthetic data.",
+  "ingestion": {
+    "runs": 3,
+    "seed_total_ms": [
+      5318,
+      5118,
+      5646
+    ],
+    "sales_import_pipeline_ms": [
+      4904.4,
+      4763.3,
+      5273.1
+    ],
+    "sales_rows": 50190,
+    "rows_per_second_sales": 10234
+  },
+  "report_generation_ms": {
+    "n": 30,
+    "period": "2026-10 (calendar month)",
+    "p50": 22.9,
+    "p95": 24.9,
+    "max": 27.0
+  },
+  "kpi_reconciliation": {
+    "cells": 84,
+    "matched": 84,
+    "accuracy": 1.0,
+    "tolerance": "net revenue \u00b1$0.005 (half a cent); counts exact"
+  },
+  "anomaly_detection": {
+    "ground_truth_count": 13,
+    "detected_count": 13,
+    "true_positives": 8,
+    "false_positives": 5,
+    "false_negatives": 5,
+    "precision": 0.6153846153846154,
+    "recall": 0.6153846153846154,
+    "threshold_sweep": [
+      {
+        "z_threshold": 3.0,
+        "detected": 37,
+        "true_positives": 12,
+        "precision": 0.32432432432432434,
+        "recall": 0.9230769230769231
+      },
+      {
+        "z_threshold": 3.5,
+        "detected": 25,
+        "true_positives": 12,
+        "precision": 0.48,
+        "recall": 0.9230769230769231
+      },
+      {
+        "z_threshold": 4.0,
+        "detected": 13,
+        "true_positives": 8,
+        "precision": 0.6153846153846154,
+        "recall": 0.6153846153846154
+      },
+      {
+        "z_threshold": 4.5,
+        "detected": 10,
+        "true_positives": 8,
+        "precision": 0.8,
+        "recall": 0.6153846153846154
+      },
+      {
+        "z_threshold": 5.0,
+        "detected": 8,
+        "true_positives": 8,
+        "precision": 1.0,
+        "recall": 0.6153846153846154
+      },
+      {
+        "z_threshold": 6.0,
+        "detected": 8,
+        "true_positives": 8,
+        "precision": 1.0,
+        "recall": 0.6153846153846154
+      }
+    ],
+    "missed_list": [
+      {
+        "metric": "units_sold",
+        "date": "2026-01-20"
+      },
+      {
+        "metric": "net_revenue",
+        "date": "2026-01-20"
+      },
+      {
+        "metric": "orders",
+        "date": "2026-03-17"
+      },
+      {
+        "metric": "units_sold",
+        "date": "2026-03-17"
+      },
+      {
+        "metric": "net_revenue",
+        "date": "2026-03-17"
+      }
+    ],
+    "false_positive_list": [
+      {
+        "metric": "orders",
+        "date": "2026-05-24",
+        "z": 4.047
+      },
+      {
+        "metric": "net_revenue",
+        "date": "2026-10-23",
+        "z": 4.046
+      },
+      {
+        "metric": "orders",
+        "date": "2026-10-25",
+        "z": 4.609
+      },
+      {
+        "metric": "units_sold",
+        "date": "2026-10-25",
+        "z": 4.64
+      },
+      {
+        "metric": "orders",
+        "date": "2026-10-29",
+        "z": 4.34
+      }
+    ]
+  },
+  "freshness_at_benchmark_time": [
+    {
+      "source": "sales",
+      "kind": "sales_orders",
+      "status": "stale",
+      "sla_hours": 36,
+      "datasets": 1,
+      "newest_record": "2026-10-31T23:54:16-04:00",
+      "last_import": "2026-11-27T00:39:18.644477-05:00",
+      "lag_hours": 625.8
+    },
+    {
+      "source": "operations",
+      "kind": "operations_daily",
+      "status": "stale",
+      "sla_hours": 48,
+      "datasets": 1,
+      "newest_record": "2026-11-01T00:00:00-04:00",
+      "last_import": "2026-11-27T00:39:23.813087-05:00",
+      "lag_hours": 625.7
+    }
+  ],
+  "api_latency_ms": {
+    "GET /api/overview": {
+      "n": 40,
+      "p50": 39.5,
+      "p95": 49.8
+    },
+    "GET /api/kpis": {
+      "n": 40,
+      "p50": 65.3,
+      "p95": 106.4
+    },
+    "GET /api/kpis/net_revenue/series?grain=day": {
+      "n": 40,
+      "p50": 11.8,
+      "p95": 22.1
+    },
+    "GET /api/kpis/net_revenue/series?grain=month": {
+      "n": 40,
+      "p50": 8.2,
+      "p95": 9.7
+    },
+    "GET /api/drilldown (1 month, page 1)": {
+      "n": 40,
+      "p50": 8.1,
+      "p95": 9.3
+    },
+    "GET /api/anomalies": {
+      "n": 40,
+      "p50": 3.5,
+      "p95": 4.3
+    },
+    "GET /api/quality/reconciliation": {
+      "n": 40,
+      "p50": 41.1,
+      "p95": 74.4
+    },
+    "POST /api/reports (persisted)": {
+      "n": 10,
+      "p50": 33.4,
+      "p95": 78.8
+    }
+  }
+}

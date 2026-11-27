@@ -5,4 +5,4 @@ useDefault = true
 [allowlist]
 description = "Test fixtures and documented local-only placeholders"
 paths = ['''tests/backend/.*\.py''']
-regexes = ['''evaluator_local_dev''', '''evaluator_ci_only''', '''change-me-local-only''', '''sk-test-not-real''']
+regexes = ['''execdash_local_dev''', '''execdash_ci_only''', '''change-me-local-only''', '''sk-test-not-real''']

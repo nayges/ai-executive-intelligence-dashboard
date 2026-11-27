@@ -29,10 +29,23 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July", "Augus
 
 
 def period_label(start: date, end: date) -> str:
-    nxt = (end + timedelta(days=1))
-    if start.day == 1 and nxt.day == 1 and start.month == end.month and start.year == end.year:
+    if is_calendar_month(start, end):
         return f"{MONTHS[start.month - 1]} {start.year}"
     return f"{start.isoformat()} to {end.isoformat()}"
+
+
+def is_calendar_month(start: date, end: date) -> bool:
+    return start.day == 1 and (end + timedelta(days=1)).day == 1 and (start.year, start.month) == (end.year, end.month)
+
+
+def previous_period(start: date, end: date) -> tuple[date, date]:
+    """Calendar month -> previous calendar month (same rule as the KPI cards); otherwise the preceding
+    period of equal length."""
+    if is_calendar_month(start, end):
+        pend = start - timedelta(days=1)
+        return pend.replace(day=1), pend
+    days = (end - start).days + 1
+    return start - timedelta(days=days), start - timedelta(days=1)
 
 
 class FactBook:
@@ -47,7 +60,7 @@ class FactBook:
 
 def build_facts(session: Session, start: date, end: date) -> dict:
     days = (end - start).days + 1
-    pstart, pend = start - timedelta(days=days), start - timedelta(days=1)
+    pstart, pend = previous_period(start, end)
     fb = FactBook()
     plabel = period_label(start, end)
     ids: dict = {"period": fb.add("period", "Reporting period", plabel, period_start=start.isoformat(),
@@ -63,7 +76,7 @@ def build_facts(session: Session, start: date, end: date) -> dict:
             entry["value_id"] = fb.add("kpi_value", f"{m.name}, {plabel}", fmt_value(cur, m.unit), cur,
                                        metric_key=m.key, unit=m.unit, drilldown=drill, source_rows=sum(o.source_row_count for o in cur_obs))
         if prev is not None:
-            entry["prev_id"] = fb.add("kpi_value", f"{m.name}, previous {days}-day period", fmt_value(prev, m.unit), prev,
+            entry["prev_id"] = fb.add("kpi_value", f"{m.name}, {period_label(pstart, pend)}" if is_calendar_month(pstart, pend) else f"{m.name}, previous {days}-day period", fmt_value(prev, m.unit), prev,
                                       metric_key=m.key, unit=m.unit,
                                       drilldown={**drill, "start": pstart.isoformat(), "end": pend.isoformat()})
         chg = fmt_change(cur, prev, m.unit)
