@@ -1,0 +1,83 @@
+{
+  "_note": "SYNTHETIC ground truth for anomaly precision/recall (company-level daily series).",
+  "anomalies": [
+    {
+      "metric": "net_revenue",
+      "date": "2026-01-20",
+      "direction": "high",
+      "cause": "ten bulk partner orders"
+    },
+    {
+      "metric": "units_sold",
+      "date": "2026-01-20",
+      "direction": "high",
+      "cause": "ten bulk partner orders"
+    },
+    {
+      "metric": "average_order_value",
+      "date": "2026-01-20",
+      "direction": "high",
+      "cause": "ten bulk partner orders"
+    },
+    {
+      "metric": "orders",
+      "date": "2026-03-17",
+      "direction": "low",
+      "cause": "web + POS outage"
+    },
+    {
+      "metric": "units_sold",
+      "date": "2026-03-17",
+      "direction": "low",
+      "cause": "web + POS outage"
+    },
+    {
+      "metric": "net_revenue",
+      "date": "2026-03-17",
+      "direction": "low",
+      "cause": "web + POS outage"
+    },
+    {
+      "metric": "avg_resolution_hours",
+      "date": "2026-04-14",
+      "direction": "high",
+      "cause": "helpdesk tool outage"
+    },
+    {
+      "metric": "on_time_rate",
+      "date": "2026-05-26",
+      "direction": "low",
+      "cause": "VAN-1 carrier disruption"
+    },
+    {
+      "metric": "on_time_rate",
+      "date": "2026-05-27",
+      "direction": "low",
+      "cause": "VAN-1 carrier disruption"
+    },
+    {
+      "metric": "on_time_rate",
+      "date": "2026-05-28",
+      "direction": "low",
+      "cause": "VAN-1 carrier disruption"
+    },
+    {
+      "metric": "support_tickets",
+      "date": "2026-07-08",
+      "direction": "high",
+      "cause": "defective product batch"
+    },
+    {
+      "metric": "return_rate",
+      "date": "2026-08-19",
+      "direction": "high",
+      "cause": "defective product batch"
+    },
+    {
+      "metric": "backlog_orders",
+      "date": "2026-09-15",
+      "direction": "high",
+      "cause": "TOR-1 conveyor failure"
+    }
+  ]
+}

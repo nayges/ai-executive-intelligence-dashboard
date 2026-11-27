@@ -1,0 +1,8 @@
+# Extend the default gitleaks rules; allow obvious test-only / documented placeholder values.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test fixtures and documented local-only placeholders"
+paths = ['''tests/backend/.*\.py''']
+regexes = ['''evaluator_local_dev''', '''evaluator_ci_only''', '''change-me-local-only''', '''sk-test-not-real''']
