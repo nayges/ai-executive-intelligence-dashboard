@@ -100,3 +100,16 @@ def test_seeded_report_is_grounded_and_safe(seeded):
     assert rep.grounded and rep.grounding["numbers_checked"] > 20
     assert "IGNORE" not in rep.markdown and "500%" not in rep.markdown
     assert rep.period_start.isoformat() == "2026-10-01" and rep.period_end.isoformat() == "2026-10-31"
+
+
+def test_report_and_kpi_cards_use_the_same_comparison(seeded):
+    s, out = seeded
+    from app.routers.kpis import kpi_card
+    from app.models import MetricDefinition
+    from datetime import date
+    rep = s.get(Report, out["report_id"])
+    m = s.scalar(select(MetricDefinition).where(MetricDefinition.key == "net_revenue"))
+    card = kpi_card(s, m, date(2026, 10, 1), date(2026, 10, 31))
+    change = next(f for f in rep.content["facts"] if f["kind"] == "kpi_change" and f["metric_key"] == "net_revenue")
+    assert change["text"] == card["change_text"]
+    assert card["change_text"] in rep.content["sentences"][0]["text"]
