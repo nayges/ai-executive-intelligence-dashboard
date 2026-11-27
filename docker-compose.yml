@@ -1,0 +1,51 @@
+# Local stack: PostgreSQL + FastAPI backend + React frontend (nginx).
+#   cp .env.example .env    # then edit secrets
+#   docker compose up --build
+#   docker compose exec backend python -m app.cli seed     # synthetic demo data (or use the button in the UI)
+# Ports are published on 127.0.0.1 only: the unauthenticated demo must not be exposed to a network.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-execdash}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-execdash}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-execdash}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      APP_MODE: ${APP_MODE:-demo}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-execdash}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-execdash}
+      REPORTING_TIMEZONE: ${REPORTING_TIMEZONE:-America/Toronto}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+      VIEWER_API_KEY: ${VIEWER_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      REPORT_WEBHOOK_URL: ${REPORT_WEBHOOK_URL:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-600}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  pgdata:

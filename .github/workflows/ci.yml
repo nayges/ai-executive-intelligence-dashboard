@@ -1,0 +1,131 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: execdash
+          POSTGRES_PASSWORD: execdash_ci_only
+          POSTGRES_DB: execdash_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U execdash" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://execdash:execdash_ci_only@localhost:5432/execdash_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - run: pip install -r backend/requirements-dev.txt
+      - run: python -m pytest --cov=backend/app --cov-report=term-missing
+      - name: Sample data is reproducible from the generator
+        run: |
+          python backend/scripts/generate_sample_data.py --out /tmp/regen
+          for f in sales_orders.csv operations_daily.csv control_totals.csv injected_anomalies.json data_defects.json; do cmp sample-data/$f /tmp/regen/$f; done
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: execdash
+          POSTGRES_PASSWORD: execdash_ci_only
+          POSTGRES_DB: execdash
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U execdash" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://execdash:execdash_ci_only@localhost:5432/execdash
+      PYTHON: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install -r backend/requirements.txt
+      - run: npm ci
+        working-directory: frontend
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: tests/e2e
+      - run: npx playwright test dashboard.spec.ts
+        working-directory: tests/e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: tests/e2e/test-results
+
+  reconciliation-demo:
+    # Seeds the synthetic data through the CLI and fails the build if any control total does not reconcile.
+    runs-on: ubuntu-latest
+    needs: [backend]
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: execdash
+          POSTGRES_PASSWORD: execdash_ci_only
+          POSTGRES_DB: execdash
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U execdash" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://execdash:execdash_ci_only@localhost:5432/execdash
+      SAMPLE_DATA_DIR: ${{ github.workspace }}/sample-data
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m app.cli seed > /dev/null
+      - run: python -m app.cli reconcile
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan full git history with gitleaks
+        run: |
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar xz gitleaks
+          ./gitleaks detect --source . --redact -v
