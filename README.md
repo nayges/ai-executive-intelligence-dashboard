@@ -226,7 +226,7 @@ routing with on-call rules · OIDC + row-level permissions per region · connect
 validated n8n delivery workflow · per-KPI forecast bands.
 
 ## Portfolio notes
-Description, topics, resume bullets and how AI assistance was used: [docs/PORTFOLIO.md](docs/PORTFOLIO.md).
+Description, topics and resume bullets: [docs/PORTFOLIO.md](docs/PORTFOLIO.md).
 Interview guide: [docs/INTERVIEW.md](docs/INTERVIEW.md). Case study (fictional): [CASE_STUDY.md](CASE_STUDY.md).
 
 ## License

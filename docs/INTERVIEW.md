@@ -1,8 +1,7 @@
 # Interview guide
 
-How to talk about this project honestly. It was built with an AI coding assistant from a brief (see
-[PORTFOLIO.md](PORTFOLIO.md)); be ready to explain *why* each design choice was made and what you would change.
-Don't claim you hand-wrote it; do show that you understand and can defend it.
+Be ready to explain *why* each design choice was made and what you would change,
+and show that you understand and can defend it.
 
 ## 1. Why a semantic layer instead of SQL in the dashboard?
 One definition per KPI (formula text, unit, direction, thresholds) is shared by cards, charts, alerts and reports,
